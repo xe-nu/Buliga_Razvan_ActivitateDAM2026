@@ -15,8 +15,6 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import java.util.ArrayList;
-
 public class ActivitatePreluare extends AppCompatActivity {
 
     @Override
@@ -36,6 +34,26 @@ public class ActivitatePreluare extends AppCompatActivity {
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, materiale);
         spinner.setAdapter(adapter);
 
+        // daca am venit din lista (click pe element), precompletam campurile
+        Bratara deModificat = getIntent().getParcelableExtra("MODIFICA_BRATARA");
+        if (deModificat != null) {
+            etMarca.setText(deModificat.getMarca());
+            cbPietre.setChecked(deModificat.getArePietre());
+            switchAjustabila.setChecked(deModificat.isAjustabila());
+            ratingBar.setRating(deModificat.getRating());
+            for (int i = 0; i < materiale.length; i++) {
+                if (materiale[i].equals(deModificat.getMaterial())) {
+                    spinner.setSelection(i);
+                }
+            }
+            for (int i = 0; i < rgMarime.getChildCount(); i++) {
+                RadioButton rb = (RadioButton) rgMarime.getChildAt(i);
+                if (rb.getText().toString().equals(deModificat.getMarime())) {
+                    rb.setChecked(true);
+                }
+            }
+        }
+
         btnSalveaza.setOnClickListener(v -> {
             String marca = etMarca.getText().toString().trim();
             if (marca.isEmpty()) {
@@ -52,9 +70,21 @@ public class ActivitatePreluare extends AppCompatActivity {
             int selectedId = rgMarime.getCheckedRadioButtonId();
             RadioButton rbSelectat = findViewById(selectedId);
             String marime = rbSelectat != null ? rbSelectat.getText().toString() : "M";
-            Bratara brataraNoua = new Bratara(marca, arePietre, marime, material, rating, ajustabila);
+            Bratara bratara = new Bratara(marca, arePietre, marime, material, rating, ajustabila);
             Intent resultIntent = new Intent();
-            resultIntent.putExtra("BRATARA_NOUA", brataraNoua);
+
+            if (deModificat != null) {
+                // modificare: pastram id-ul, actualizarea in bd se face in IstoricBratari
+                bratara.setId(deModificat.getId());
+                resultIntent.putExtra("BRATARA_MODIFICATA", bratara);
+            } else {
+                // adaugare: salvam obiectul nou in baza de date
+                long idNou = BratariDatabase.getInstance(this).bratariDao().insert(bratara);
+                bratara.setId(idNou);
+                Toast.makeText(this, "Bratara salvata in BD cu id " + idNou, Toast.LENGTH_SHORT).show();
+                resultIntent.putExtra("BRATARA_NOUA", bratara);
+            }
+
             setResult(RESULT_OK, resultIntent);
             finish();
         });

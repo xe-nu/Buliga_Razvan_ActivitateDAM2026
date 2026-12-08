@@ -3,13 +3,30 @@ package com.example.seminar04;
 import android.os.Parcel;
 import android.os.Parcelable;
 
+import androidx.room.ColumnInfo;
+import androidx.room.Entity;
+import androidx.room.Ignore;
+import androidx.room.PrimaryKey;
+
+// entitatea room: fiecare obiect Bratara devine un rand in tabela "bratari"
+@Entity(tableName = "bratari")
 public class Bratara implements Parcelable{
+    @PrimaryKey(autoGenerate = true)
+    private long id;
     private String marca;
     private boolean arePietre;
     private String marime;
     private float rating;
     private String material;
     private boolean ajustabila;
+
+    public long getId() {
+        return id;
+    }
+
+    public void setId(long id) {
+        this.id = id;
+    }
 
     public String getMarca() {
         return marca;
@@ -35,6 +52,7 @@ public class Bratara implements Parcelable{
         return ajustabila;
     }
 
+    // constructorul folosit de room si de aplicatie (id-ul e setat separat prin setId)
     public Bratara(String marca, boolean arePietre, String marime, String material, float rating, boolean ajustabila) {
         this.marca = marca;
         this.arePietre = arePietre;
@@ -44,7 +62,9 @@ public class Bratara implements Parcelable{
         this.ajustabila = ajustabila;
     }
 
+    @Ignore
     protected Bratara(Parcel in) {
+        id = in.readLong();
         marca = in.readString();
         arePietre = in.readByte() != 0;
         marime = in.readString();
@@ -55,6 +75,7 @@ public class Bratara implements Parcelable{
 
     @Override
     public void writeToParcel(Parcel dest, int flags) {
+        dest.writeLong(id);
         dest.writeString(marca);
         dest.writeByte((byte) (arePietre ? 1 : 0));
         dest.writeString(marime);
@@ -83,7 +104,8 @@ public class Bratara implements Parcelable{
     @Override
     public String toString() {
         return "Bratara{" +
-                "Marca: '" + marca + '\'' +
+                "Id: " + id +
+                ", Marca: '" + marca + '\'' +
                 ", Pietre: " + (arePietre ? "Da" : "Nu") +
                 ", Marime: '" + marime + '\'' +
                 ", Rating: " + rating +
